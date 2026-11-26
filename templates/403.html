@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acceso denegado{% endblock %}
+
+{% block content %}
+<h1>403  Acceso denegado</h1>
+<p>No tienes permiso para realizar esta accion.</p>
+<p><a href="{% url 'servicios:home' %}"> Volver al inicio</a></p>
+{% endblock %}

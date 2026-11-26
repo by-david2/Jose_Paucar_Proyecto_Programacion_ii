@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load permisos_tags %}
+
+{% block titulo %}Orden #{{ orden.pk }}{% endblock %}
+
+{% block content %}
+<h1>Orden #{{ orden.pk }} , {{ orden.placa }}</h1>
+<p><strong>Cliente:</strong> {{ orden.cliente }}</p>
+<p><strong>Servicio:</strong>
+   <a href="{% url 'servicios:servicio_detail' orden.servicio.pk %}">{{ orden.servicio.nombre }}</a>
+   (<a href="{% url 'servicios:categoria_detail' orden.servicio.categoria.pk %}">{{ orden.servicio.categoria.nombre }}</a>)</p>
+<p><strong>Estado:</strong> {{ orden.get_estado_display }}</p>
+<p><strong>Fecha de ingreso:</strong> {{ orden.fecha_ingreso|date:"d/m/Y" }}</p>
+<p><strong>Fecha de entrega:</strong> {{ orden.fecha_entrega|date:"d/m/Y"|default:"Sin definir" }}</p>
+<p><strong>Creada por:</strong> {{ orden.creado_por.username }}</p>
+<p>{{ orden.observaciones|default:"Sin observaciones." }}</p>
+
+{% if orden|puede_modificar:user %}
+    {% if perms.servicios.change_ordentrabajo %}<a href="{% url 'servicios:orden_update' orden.pk %}">Editar</a>{% endif %}
+    {% if perms.servicios.delete_ordentrabajo %}<a href="{% url 'servicios:orden_delete' orden.pk %}">Borrar</a>{% endif %}
+{% endif %}
+<a href="{% url 'servicios:orden_list' %}"> Volver a ordenes</a>
+{% endblock %}

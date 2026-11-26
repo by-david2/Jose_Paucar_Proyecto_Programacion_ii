@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block titulo %}Inicio{% endblock %}
+
+{% block content %}
+<h1>Panel del taller</h1>
+{% if user.is_authenticated %}
+    <p>Sesion iniciada como <strong>{{ user.get_username }}</strong>.</p>
+{% else %}
+    <p>Inicia sesion o registrate para ver las ordenes y servicios.</p>
+{% endif %}
+
+<div class="tarjetas">
+    <div class="tarjeta">
+        <div class="cifra">{{ total_ordenes }}</div>
+        Ordenes de trabajo ({{ pendientes }} sin entregar)
+        {% if user.is_authenticated %}
+        <ul>
+            <li><a href="{% url 'servicios:orden_list' %}">Ver ordenes</a></li>
+            {% if perms.servicios.add_ordentrabajo %}
+            <li><a href="{% url 'servicios:orden_create' %}">+ Nueva orden</a></li>
+            {% endif %}
+        </ul>
+        {% endif %}
+    </div>
+    <div class="tarjeta">
+        <div class="cifra">{{ total_servicios }}</div>
+        Servicios ({{ disponibles }} disponibles)
+        {% if precio_promedio %}<br><small>Precio promedio: ${{ precio_promedio|floatformat:2 }}</small>{% endif %}
+        {% if user.is_authenticated %}
+        <ul>
+            <li><a href="{% url 'servicios:servicio_list' %}">Ver servicios</a></li>
+            {% if perms.servicios.add_servicio %}
+            <li><a href="{% url 'servicios:servicio_create' %}">+ Nuevo servicio</a></li>
+            {% endif %}
+        </ul>
+        {% endif %}
+    </div>
+    <div class="tarjeta">
+        <div class="cifra">{{ total_categorias }}</div>
+        Categorias
+        {% if user.is_authenticated %}
+        <ul>
+            <li><a href="{% url 'servicios:categoria_list' %}">Ver categorias</a></li>
+            {% if perms.servicios.add_categoria %}
+            <li><a href="{% url 'servicios:categoria_create' %}">+ Nueva categoria</a></li>
+            {% endif %}
+        </ul>
+        {% endif %}
+    </div>
+    <div class="tarjeta">
+        <div class="cifra">{{ total_repuestos }}</div>
+        Repuestos
+        {% if user.is_authenticated %}
+        <ul>
+            <li><a href="{% url 'servicios:repuesto_list' %}">Ver repuestos</a></li>
+            {% if perms.servicios.add_repuesto %}
+            <li><a href="{% url 'servicios:repuesto_create' %}">+ Nuevo repuesto</a></li>
+            {% endif %}
+        </ul>
+        {% endif %}
+    </div>
+</div>
+
+<h2>Catalogo por categoria</h2>
+{% for categoria in categorias %}
+    <h3>{{ categoria.nombre }}</h3>
+    <ul>
+        {% for servicio in categoria.servicios.all %}
+            <li>{{ servicio.nombre }}  {{ servicio.get_tipo_vehiculo_display }}  ${{ servicio.precio }}</li>
+        {% empty %}
+            <li>Sin servicios en esta categoria.</li>
+        {% endfor %}
+    </ul>
+{% empty %}
+    <p>Todavia no hay categorias.</p>
+{% endfor %}
+{% endblock %}

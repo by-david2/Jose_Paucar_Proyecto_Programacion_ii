@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ servicio.nombre }}{% endblock %}
+
+{% block content %}
+<h1>{{ servicio.nombre }}</h1>
+<p><strong>Categoria:</strong>
+   <a href="{% url 'servicios:categoria_detail' servicio.categoria.pk %}">{{ servicio.categoria.nombre }}</a></p>
+<p><strong>Tipo de vehiculo:</strong> {{ servicio.get_tipo_vehiculo_display }}</p>
+<p><strong>Precio:</strong> ${{ servicio.precio }}</p>
+<p><strong>Disponible:</strong> {% if servicio.disponible %}Si{% else %}No{% endif %}</p>
+<p>{{ servicio.descripcion|default:"Sin descripcion." }}</p>
+
+<h2>Repuestos que utiliza</h2>
+<ul>
+    {% for repuesto in servicio.repuestos.all %}
+        <li><a href="{% url 'servicios:repuesto_detail' repuesto.pk %}">{{ repuesto.nombre }}</a></li>
+    {% empty %}
+        <li>Este servicio no usa repuestos.</li>
+    {% endfor %}
+</ul>
+
+<h2>Ordenes de trabajo con este servicio</h2>
+<ul>
+    {% for orden in servicio.ordenes.all %}
+        <li><a href="{% url 'servicios:orden_detail' orden.pk %}">{{ orden }}</a>  {{ orden.get_estado_display }}</li>
+    {% empty %}
+        <li>Todavia no hay ordenes con este servicio.</li>
+    {% endfor %}
+</ul>
+
+{% if perms.servicios.change_servicio %}<a href="{% url 'servicios:servicio_update' servicio.pk %}">Editar</a>{% endif %}
+{% if perms.servicios.delete_servicio %}<a href="{% url 'servicios:servicio_delete' servicio.pk %}">Borrar</a>{% endif %}
+<a href="{% url 'servicios:servicio_list' %}"> Volver a servicios</a>
+{% endblock %}

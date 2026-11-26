@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block titulo %}Categorias{% endblock %}
+
+{% block content %}
+<h1>Categorias</h1>
+{% if perms.servicios.add_categoria %}
+    <a href="{% url 'servicios:categoria_create' %}">+ Nueva categoria</a>
+{% endif %}
+
+<table>
+    <thead>
+        <tr><th>Nombre</th><th>Servicios</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for categoria in categorias %}
+        <tr>
+            <td><a href="{% url 'servicios:categoria_detail' categoria.pk %}">{{ categoria.nombre }}</a></td>
+            <td>{{ categoria.total_servicios }}</td>
+            <td>
+                {% if perms.servicios.change_categoria %}<a href="{% url 'servicios:categoria_update' categoria.pk %}">Editar</a>{% endif %}
+                {% if perms.servicios.delete_categoria %}<a href="{% url 'servicios:categoria_delete' categoria.pk %}">Borrar</a>{% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No hay categorias todavia.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% include "servicios/compartido/_paginacion.html" %}
+{% endblock %}

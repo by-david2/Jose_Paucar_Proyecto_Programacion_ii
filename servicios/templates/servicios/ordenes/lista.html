@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load permisos_tags %}
+
+{% block titulo %}Ordenes de trabajo{% endblock %}
+
+{% block content %}
+<h1>Ordenes de trabajo</h1>
+{% if perms.servicios.add_ordentrabajo %}
+    <a href="{% url 'servicios:orden_create' %}">+ Nueva orden</a>
+{% endif %}
+
+<p class="orden">
+    Filtrar por estado:
+    <a href="{% url 'servicios:orden_list' %}">Todas</a>
+    {% for valor, etiqueta in estados %}
+        <a href="?estado={{ valor }}">{{ etiqueta }}</a>
+    {% endfor %}
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>#</th><th>Placa</th><th>Cliente</th><th>Servicio</th>
+            <th>Estado</th><th>Ingreso</th><th>Creada por</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for orden in ordenes %}
+        <tr>
+            <td><a href="{% url 'servicios:orden_detail' orden.pk %}">{{ orden.pk }}</a></td>
+            <td>{{ orden.placa }}</td>
+            <td>{{ orden.cliente }}</td>
+            <td><a href="{% url 'servicios:servicio_detail' orden.servicio.pk %}">{{ orden.servicio.nombre }}</a></td>
+            <td>{{ orden.get_estado_display }}</td>
+            <td>{{ orden.fecha_ingreso|date:"d/m/Y" }}</td>
+            <td>{{ orden.creado_por.username }}</td>
+            <td>
+                {% if orden|puede_modificar:user %}
+                    {% if perms.servicios.change_ordentrabajo %}<a href="{% url 'servicios:orden_update' orden.pk %}">Editar</a>{% endif %}
+                    {% if perms.servicios.delete_ordentrabajo %}<a href="{% url 'servicios:orden_delete' orden.pk %}">Borrar</a>{% endif %}
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8">No hay ordenes todavia.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% include "servicios/compartido/_paginacion.html" %}
+{% endblock %}

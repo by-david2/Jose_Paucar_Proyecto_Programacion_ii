@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block titulo %}Servicios{% endblock %}
+
+{% block content %}
+<h1>Servicios{% if categoria_filtrada %}  {{ categoria_filtrada.nombre }}{% endif %}</h1>
+{% if perms.servicios.add_servicio %}
+    <a href="{% url 'servicios:servicio_create' %}">+ Nuevo servicio</a>
+{% endif %}
+{% if categoria_filtrada %}
+     <a href="{% url 'servicios:servicio_list' %}">Quitar filtro</a>
+{% endif %}
+
+<p class="orden">
+    Ordenar:
+    <a href="?{% if categoria_filtrada %}categoria={{ categoria_filtrada.pk }}&{% endif %}orden=nombre">Nombre</a>
+    <a href="?{% if categoria_filtrada %}categoria={{ categoria_filtrada.pk }}&{% endif %}orden=precio">Precio </a>
+    <a href="?{% if categoria_filtrada %}categoria={{ categoria_filtrada.pk }}&{% endif %}orden=-precio">Precio </a>
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nombre</th><th>Categoria</th><th>Vehiculo</th>
+            <th>Precio</th><th>Disponible</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for servicio in servicios %}
+        <tr>
+            <td>
+                <a href="{% url 'servicios:servicio_detail' servicio.pk %}">{{ servicio.nombre }}</a>
+                {% if not servicio.disponible %}<em class="aviso">(no disponible)</em>{% endif %}
+            </td>
+            <td><a href="{% url 'servicios:categoria_detail' servicio.categoria.pk %}">{{ servicio.categoria.nombre }}</a></td>
+            <td>{{ servicio.get_tipo_vehiculo_display }}</td>
+            <td>${{ servicio.precio }}</td>
+            <td>{% if servicio.disponible %}Si{% else %}No{% endif %}</td>
+            <td>
+                {% if perms.servicios.change_servicio %}<a href="{% url 'servicios:servicio_update' servicio.pk %}">Editar</a>{% endif %}
+                {% if perms.servicios.delete_servicio %}<a href="{% url 'servicios:servicio_delete' servicio.pk %}">Borrar</a>{% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No hay servicios todavia.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% include "servicios/compartido/_paginacion.html" %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block titulo %}Repuestos{% endblock %}
+
+{% block content %}
+<h1>Repuestos</h1>
+{% if perms.servicios.add_repuesto %}
+    <a href="{% url 'servicios:repuesto_create' %}">+ Nuevo repuesto</a>
+{% endif %}
+
+<table>
+    <thead>
+        <tr><th>Nombre</th><th>Usado en</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for repuesto in repuestos %}
+        <tr>
+            <td><a href="{% url 'servicios:repuesto_detail' repuesto.pk %}">{{ repuesto.nombre }}</a></td>
+            <td>{{ repuesto.total_servicios }} servicio{{ repuesto.total_servicios|pluralize }}</td>
+            <td>
+                {% if perms.servicios.change_repuesto %}<a href="{% url 'servicios:repuesto_update' repuesto.pk %}">Editar</a>{% endif %}
+                {% if perms.servicios.delete_repuesto %}<a href="{% url 'servicios:repuesto_delete' repuesto.pk %}">Borrar</a>{% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No hay repuestos todavia.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% include "servicios/compartido/_paginacion.html" %}
+{% endblock %}

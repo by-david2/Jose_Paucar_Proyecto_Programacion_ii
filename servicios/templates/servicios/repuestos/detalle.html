@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ repuesto.nombre }}{% endblock %}
+
+{% block content %}
+<h1>{{ repuesto.nombre }}</h1>
+
+<h2>Servicios que lo utilizan</h2>
+<ul>
+    {% for servicio in repuesto.servicios.all %}
+        <li><a href="{% url 'servicios:servicio_detail' servicio.pk %}">{{ servicio }}</a></li>
+    {% empty %}
+        <li>Ningun servicio usa este repuesto todavia.</li>
+    {% endfor %}
+</ul>
+
+{% if perms.servicios.change_repuesto %}<a href="{% url 'servicios:repuesto_update' repuesto.pk %}">Editar</a>{% endif %}
+{% if perms.servicios.delete_repuesto %}<a href="{% url 'servicios:repuesto_delete' repuesto.pk %}">Borrar</a>{% endif %}
+<a href="{% url 'servicios:repuesto_list' %}"> Volver a repuestos</a>
+{% endblock %}

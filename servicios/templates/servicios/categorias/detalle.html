@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ categoria.nombre }}{% endblock %}
+
+{% block content %}
+<h1>{{ categoria.nombre }}</h1>
+<p>{{ categoria.descripcion|default:"Sin descripcion." }}</p>
+
+<h2>Servicios de esta categoria</h2>
+<ul>
+    {% for servicio in categoria.servicios.all %}
+        <li>
+            <a href="{% url 'servicios:servicio_detail' servicio.pk %}">{{ servicio.nombre }}</a>
+             {{ servicio.get_tipo_vehiculo_display }} , ${{ servicio.precio }}
+            {% if not servicio.disponible %}<em class="aviso">(no disponible)</em>{% endif %}
+        </li>
+    {% empty %}
+        <li>Esta categoria todavia no tiene servicios.</li>
+    {% endfor %}
+</ul>
+<p><a href="{% url 'servicios:servicio_list' %}?categoria={{ categoria.pk }}">Ver todos en la lista</a></p>
+
+{% if perms.servicios.change_categoria %}<a href="{% url 'servicios:categoria_update' categoria.pk %}">Editar</a>{% endif %}
+{% if perms.servicios.delete_categoria %}<a href="{% url 'servicios:categoria_delete' categoria.pk %}">Borrar</a>{% endif %}
+<a href="{% url 'servicios:categoria_list' %}"> Volver a categorias</a>
+{% endblock %}
